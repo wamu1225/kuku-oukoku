@@ -6,13 +6,18 @@ import { LearningEngine } from '../utils/LearningEngine';
 
 const MASTERY_LABEL: Record<string, string> = { gold: '金', silver: '銀', bronze: '銅' };
 
-function getLockMessage(level: number, state: KukuState): string {
+// 🔒 は「まだ あんないしていない」の しるし（O-3-54・12-19）。だんいにんていで すすむと ここに あんないが ふえる
+function getLockMessage(level: number): string {
   if (level === 10) {
-    return '🔒 くらやみの しれんを のりこえると あそべるよ';
+    return '🔒 くらやみの しれんを のりこえたら あんないするよ';
   }
   const threshold = level <= 6 ? 3 : level <= 9 ? 6 : level <= 13 ? 11 : level <= 16 ? 14 : level <= 19 ? 17 : 20;
-  return `🔒 だんいにんてい ${getDanRankName(threshold)}に なると あそべるよ`;
+  return `🔒 だんいにんてい ${getDanRankName(threshold)}に なったら あんないするよ`;
 }
+
+// 「まなぶ」は 学ぶことに かぎを かけない：1〜9の だんは さいしょから ぜんぶ ひらく（O-3-54・12-19）。
+// アタックの ひらきかたは これまでどおり unlockedLevels（だんいにんていの すすみ）に したがう
+const LEARN_ALWAYS_OPEN = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const BADGE_LABEL: Record<string, string> = {
   diamond: 'ダイヤ',
@@ -34,10 +39,11 @@ export function LevelSelect({ mode, state }: { mode: 'learn' | 'attack'; state: 
   const isLearn = mode === 'learn';
   const title = isLearn ? 'まなぶ' : 'タイムアタック';
   const description = isLearn
-    ? 'だんを えらんで、ゆっくり九九を確認してからもんだいにちょうせんしよう'
+    ? 'どの だんからでも れんしゅうできるよ。がっこうで ならっている だんを えらんで、ゆっくり九九を確認してから もんだいに ちょうせんしよう'
     : 'タイムを競って、きんメダルをめざそう';
 
-  const unlocked = state.unlockedLevels ?? [1];
+  const baseUnlocked = state.unlockedLevels ?? [1];
+  const unlocked = isLearn ? Array.from(new Set([...LEARN_ALWAYS_OPEN, ...baseUnlocked])) : baseUnlocked;
   const showLegendary = unlocked.some((l) => l >= 10);
   const maxLevel = showLegendary ? 20 : 9;
   const allLevels = Array.from({ length: maxLevel }, (_, i) => i + 1);
@@ -99,7 +105,7 @@ export function LevelSelect({ mode, state }: { mode: 'learn' | 'attack'; state: 
                 </span>
               )}
               {!isUnlocked && (
-                <span className="level-locked-msg">{getLockMessage(level, state)}</span>
+                <span className="level-locked-msg">{getLockMessage(level)}</span>
               )}
             </button>
           );

@@ -2530,3 +2530,53 @@ main { padding: 20px 16px 40px; }
 a.menu-tile, a.menu-next-goal { text-decoration: none; color: inherit; line-height: normal; box-sizing: border-box; }
 a.menu-tile { color: #fff; }
 a.menu-tile:hover, a.menu-next-goal:hover { text-decoration: none; }
+
+/* まなぶ：かける数が1ふえると こたえが その段の数ずつ ふえる（指導要領 2年・O-3-54） */
+.learning-step-up {
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+}
+.learning-step-up-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #312e81; }
+.learning-step-up-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; }
+.learning-step-up-item { display: inline-flex; align-items: center; gap: 2px; }
+.learning-step-up-num {
+  display: inline-block; min-width: 2.2em; text-align: center;
+  padding: 3px 6px; border-radius: 8px; background: #fff; border: 1px solid #a5b4fc;
+  font-size: 16px; font-weight: 800; color: #1e1b4b;
+}
+.learning-step-up-plus { font-size: 12px; font-weight: 700; color: #4f46e5; padding: 0 1px; }
+.learning-step-up-note { margin: 8px 0 0; font-size: 13px; color: #374151; }
+
+/* トップ：がっこうで ならっている だんを えらぶ（O-3-54） */
+.school-dan-picker {
+  margin: 0 auto 16px; max-width: 560px; padding: 12px 14px;
+  border-radius: 14px; background: #fff; border: 2px solid #bfdbfe;
+}
+.school-dan-picker-title { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #1e3a8a; }
+.school-dan-picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.school-dan-picker-grid a {
+  display: block; text-align: center; padding: 10px 0; border-radius: 10px;
+  background: #3498db; color: #fff; font-size: 15px; font-weight: 800;
+}
+.school-dan-picker-grid a:hover { background: #2563eb; }
+
+/* くもくも：だんを えらんで れんしゅう（O-3-54） */
+.blank-dan-picker { margin: 8px 0 20px; }
+.blank-dan-picker-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+.blank-dan-picker-desc { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); }
+.blank-dan-picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.blank-dan-picker-grid button {
+  padding: 10px 0; border-radius: 10px; background: #fd79a8; color: #fff;
+  font-size: 15px; font-weight: 800; border: none; cursor: pointer;
+}
+.blank-stages-title { margin: 8px 0 8px; font-size: 16px; font-weight: 700; }
+
+/* あそびかた：きゅうと ひらく あそびの 表（O-3-54） */
+.rank-map-wrap { overflow-x: auto; }
+.rank-map-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rank-map-table th, .rank-map-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; vertical-align: top; }
+.rank-map-table th { background: #f3f4f6; white-space: nowrap; }
+.rank-map-table td:first-child, .rank-map-table td:nth-child(2) { white-space: nowrap; }

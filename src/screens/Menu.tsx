@@ -22,7 +22,7 @@ const GROUPS: { title: string; tiles: Tile[] }[] = [
   {
     title: '📚 まなぶ・きそ',
     tiles: [
-      { id: 'learn', label: 'まなぶ', emoji: '📖', color: '#3498db', path: '/learn/', desc: '1のだんから れんしゅう' },
+      { id: 'learn', label: 'まなぶ', emoji: '📖', color: '#3498db', path: '/learn/', desc: 'すきな だんから れんしゅう' },
       { id: 'map', label: '九九の地図', emoji: '🗺️', color: '#0ea5e9', path: '/map/', desc: 'ぜんぶの九九を ちずで見る' },
     ],
   },
@@ -33,7 +33,7 @@ const GROUPS: { title: string; tiles: Tile[] }[] = [
       { id: 'dan', label: 'だんいにんてい', emoji: '🛡️', color: '#6c5ce7', path: '/dan/', desc: '15もんで くらいアップ' },
       { id: 'battle', label: 'バトル', emoji: '⚔️', color: '#d63031', path: '/battle/', desc: 'カード2まいで てきを たおす', danReq: 1 },
       { id: 'tower', label: 'タワー', emoji: '🗼', color: '#f1c40f', path: '/tower/', desc: '30びょうで どこまで のぼれる？', danReq: 2 },
-      { id: 'blank', label: 'くもくも', emoji: '🌫', color: '#fd79a8', path: '/blank/', desc: 'あなあき九九（？×4=12）', danReq: 3 },
+      { id: 'blank', label: 'くもくも', emoji: '🌫', color: '#fd79a8', path: '/blank/', desc: 'あなあき九九（？×4=12）' },
     ],
   },
   {
@@ -72,19 +72,20 @@ export function Menu({ state }: { state: KukuState }) {
   };
 
   const isUnlocked = (tile: Tile) => {
-    if (['learn', 'collection', 'calendar', 'map'].includes(tile.id)) return true;
+    if (['learn', 'collection', 'calendar', 'map', 'blank'].includes(tile.id)) return true;
     if (tile.danReq !== undefined) return (state.danRank || 0) >= tile.danReq;
     return state.unlockedModes?.includes(tile.id as never) ?? false;
   };
 
   const lockMessage = (tile: Tile): string => {
-    if (tile.id === 'attack') return '1のだんの「まなぶ」をクリアするとあそべるよ';
-    if (tile.id === 'dan' || tile.id === 'empire') return '1のだんの「アタック」をクリアするとあそべるよ';
+    // 🔒 は「まだ あんないしていない」の しるし（O-3-54・12-19）。じゅんばんに すすむと あんないする
+    if (tile.id === 'attack') return '「アタック」は、1のだんの「まなぶ」を クリアしたら あんないするよ';
+    if (tile.id === 'dan' || tile.id === 'empire') return `「${tile.label}」は、1のだんの「アタック」を クリアしたら あんないするよ`;
     if (tile.danReq) {
       const danLabel: Record<number, string> = { 1: '10きゅう', 2: '9きゅう', 3: '8きゅう' };
-      return `だんいにんていで ${danLabel[tile.danReq] || tile.danReq + 'きゅう'} に なると あそべるよ`;
+      return `「${tile.label}」は、だんいにんていで ${danLabel[tile.danReq] || tile.danReq + 'きゅう'} に なったら あんないするよ`;
     }
-    return 'まだ あそべないよ';
+    return 'じゅんばんに すすむと あんないするよ';
   };
 
   const kps = IdleManager.calculateKPS(state);
@@ -158,6 +159,20 @@ export function Menu({ state }: { state: KukuState }) {
         </a>
       )}
 
+      <section className="school-dan-picker" aria-label="がっこうで ならっている だんを えらぶ">
+        <p className="school-dan-picker-title">🏫 がっこうで ならっている だんを れんしゅうしよう</p>
+        <div className="school-dan-picker-grid">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((lv) => (
+            <a
+              key={lv}
+              href={`/kuku-oukoku/learn/${lv}/`}
+              onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(`/learn/${lv}/`); } }}
+              aria-label={`${lv}のだんを れんしゅう`}
+            >{lv}のだん</a>
+          ))}
+        </div>
+      </section>
+
       {lockMsg && (
         <div className="lock-toast lock-toast-sticky" role="alert" onClick={() => setLockMsg(null)}>
           🔒 {lockMsg}
@@ -215,7 +230,7 @@ export function Menu({ state }: { state: KukuState }) {
           <div id="menu-intro-body" className="menu-intro-body">
             <p>
               九九おうこくは、小学2年生から楽しめる<strong>九九の学習ゲーム</strong>です。
-              「まなぶ」で1のだんから練習を始めると、しだいに新しいモードが開放されていきます。
+              「まなぶ」では最初から1〜9のだんを選べるので、学校で習っているだんからすぐ練習できます。遊ぶうちに、しだいに新しいモードが開放されていきます。
             </p>
             <p>
               解いたもんだいはすべて<strong>知識ポイント(KP)</strong>になり、KPで「なかま」を招待すると、

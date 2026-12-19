@@ -52,6 +52,19 @@ interface BlankProblem {
   answer: number;
 }
 
+// えらんだ 1つの だんだけで 9もん（かける数 1〜9 を いちどずつ・じゅんばんは ばらばら）
+function generateSingle(level: number): BlankProblem[] {
+  const bs = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  for (let i = bs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [bs[i], bs[j]] = [bs[j], bs[i]];
+  }
+  return bs.map((b) => {
+    const hole: 'a' | 'b' = Math.random() < 0.5 ? 'a' : 'b';
+    return { a: level, b, c: level * b, hole, answer: hole === 'a' ? level : b };
+  });
+}
+
 function generate(max: number): BlankProblem[] {
   const out: BlankProblem[] = [];
   const prevMax = prevMaxFor(max);
@@ -77,6 +90,7 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
   const trialCleared = (state.stats?.totalTrialsCleared || 0) > 0;
   const [phase, setPhase] = useState<'select' | 'countdown' | 'playing' | 'done'>('select');
   const [stage, setStage] = useState<Stage | null>(null);
+  const [practiceLevel, setPracticeLevel] = useState<number | null>(null);
   const [countdown, setCountdown] = useState(3);
   const [problems, setProblems] = useState<BlankProblem[]>([]);
   const [index, setIndex] = useState(0);
@@ -90,7 +104,20 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
 
   const current = problems[index];
 
+  const startPractice = (level: number) => {
+    setStage(null);
+    setPracticeLevel(level);
+    setProblems(generateSingle(level));
+    solvedRef.current = {};
+    setIndex(0);
+    setInput('');
+    setPhase('countdown');
+    setCountdown(3);
+    endedRef.current = false;
+  };
+
   const start = (s: Stage) => {
+    setPracticeLevel(null);
     setStage(s);
     setProblems(generate(s.max));
     solvedRef.current = {};
@@ -176,6 +203,13 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
     endedRef.current = true;
     if (timerRef.current) { window.clearInterval(timerRef.current); timerRef.current = null; }
     const final = Date.now() - (startRef.current || Date.now());
+    if (practiceLevel != null) {
+      const { kpGained } = LearningEngine.saveBlankPractice(solvedRef.current);
+      setResult({ timeMs: final, medal: '', kpGained, festivalLevel: 0 });
+      setPhase('done');
+      onComplete();
+      return;
+    }
     const { kpGained, festivalLevel, runMedal } = LearningEngine.saveBlankResult(stage!.id, final, solvedRef.current);
     setResult({ timeMs: final, medal: BADGE_LABEL[runMedal] || 'クリア', kpGained, festivalLevel });
     setPhase('done');
@@ -191,9 +225,20 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
           <br />
           例：<span className="blank-example">？ × 4 = 12</span> →「？」に入る数（この場合 <strong>3</strong>）をキーパッドで入力。
           <br />
-          10 もんの あわせたタイムで きん/ぎん/どうメダル。
+          「メダルに ちょうせん」は 10 もんの あわせたタイムで きん/ぎん/どうメダル。
         </p>
 
+        <section className="blank-dan-picker" aria-label="だんを えらんで れんしゅう">
+          <h2 className="blank-dan-picker-title">📖 だんを えらんで れんしゅう</h2>
+          <p className="blank-dan-picker-desc">がっこうで ならっている だんで、あなあき九九を 9もん。</p>
+          <div className="blank-dan-picker-grid">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((lv) => (
+              <button key={lv} type="button" onClick={() => startPractice(lv)} aria-label={`${lv}のだんで れんしゅう`}>{lv}のだん</button>
+            ))}
+          </div>
+        </section>
+
+        <h2 className="blank-stages-title">🏆 メダルに ちょうせん</h2>
         <div className="battle-stages">
           {STAGES.filter((s) => !s.requiresTrial || trialCleared).map((s) => {
             const stage4Medal = state.blankMedalsPerDiff?.['15'];
@@ -202,10 +247,10 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
             let lockMsg = '';
             if (s.requiresStage4Gold && !stage4Gold) {
               unlocked = false;
-              lockMsg = '🔒 月見の雲海で 🥇 きんメダルを とると あそべるよ';
+              lockMsg = '🔒 月見の雲海で 🥇 きんメダルを とったら あんないするよ';
             } else if (s.unlockRank != null && danRank < s.unlockRank) {
               unlocked = false;
-              lockMsg = `🔒 だんいにんてい ${UNLOCK_RANK_NAMES[s.unlockRank]}に なると あそべるよ`;
+              lockMsg = `🔒 だんいにんてい ${UNLOCK_RANK_NAMES[s.unlockRank]}に なったら あんないするよ`;
             }
             const best = state.challengeBestTimes?.[s.id];
             const medal = state.blankMedalsPerDiff?.[s.id];
@@ -242,6 +287,25 @@ export function Blank({ state, onComplete }: { state: KukuState; onComplete: () 
 
   if (phase === 'countdown') {
     return <div className="screen countdown-screen"><p className="countdown-ready">よーい…</p><p key={countdown} className="countdown-number pop">{countdown}</p></div>;
+  }
+
+  if (phase === 'done' && result && practiceLevel != null) {
+    return (
+      <div className="screen result-screen">
+        <div className="result-symbol" aria-hidden="true">🌫</div>
+        <h1 className="result-title">クリア！</h1>
+        <p className="result-hint">{practiceLevel}のだんの あなあき九九を ぜんぶ とけたね</p>
+        <div className="result-stats">
+          <div><span className="result-label">タイム</span><span className="result-value">{(result.timeMs / 1000).toFixed(2)}びょう</span></div>
+          <div><span className="result-label">もらった ポイント</span><span className="result-value">+{IdleManager.formatBigNumber(result.kpGained)} KP</span></div>
+        </div>
+        <div className="result-actions">
+          <button className="btn-primary" onClick={() => startPractice(practiceLevel)}>もう一度</button>
+          <button className="btn-secondary" onClick={() => navigate(`/learn/${practiceLevel}/`)}>📖 {practiceLevel}のだんを まなぶ</button>
+          <button className="btn-secondary" onClick={() => setPhase('select')}>べつの だん</button>
+        </div>
+      </div>
+    );
   }
 
   if (phase === 'done' && result) {

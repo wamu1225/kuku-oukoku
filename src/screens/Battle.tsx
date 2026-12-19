@@ -274,10 +274,10 @@ export function Battle({ state, onComplete }: { state: KukuState; onComplete: ()
             let lockMsg = '';
             if (s.requiresStage4Gold && !stage4Gold) {
               unlocked = false;
-              lockMsg = `🔒 月夜の古城で 🥇 きんきゅう（${STAGE4_GOLD_COUNT}たい たおす）に なると あそべるよ`;
+              lockMsg = `🔒 月夜の古城で 🥇 きんきゅう（${STAGE4_GOLD_COUNT}たい たおす）に なったら あんないするよ`;
             } else if (s.unlockRank != null && danRank < s.unlockRank) {
               unlocked = false;
-              lockMsg = `🔒 だんいにんてい ${UNLOCK_RANK_NAMES[s.unlockRank]}に なると あそべるよ`;
+              lockMsg = `🔒 だんいにんてい ${UNLOCK_RANK_NAMES[s.unlockRank]}に なったら あんないするよ`;
             }
             const best = state.stats?.battleMaxDefeatedPerDiff?.[s.id] || 0;
             return (

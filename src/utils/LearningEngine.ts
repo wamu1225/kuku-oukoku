@@ -750,6 +750,18 @@ export const LearningEngine = {
     return { state, kpGained: 500 + bonus, festivalLevel, runMedal };
   },
 
+  // くもくもの「だんを えらんで れんしゅう」（O-3-54）。メダルや ステージの きろくは つけず、なれているど と KP だけ
+  saveBlankPractice(solvedByLevel?: Record<number, number>): { state: KukuState; kpGained: number } {
+    const state = this.loadState();
+    this._applySolvedMastery(state, solvedByLevel);
+    const kpGained = 100;
+    state.kp = Math.min(MAX_KP, state.kp + kpGained);
+    _updateHabit(state, true);
+    _checkAchievements(state);
+    this.saveState(state);
+    return { state, kpGained };
+  },
+
   prestige(): KukuState {
     const state = this.loadState();
     // 王国レベル上限（Lv.30＝プレステージ29回）を超えない

@@ -142,6 +142,20 @@ export function Learning({ level, onComplete }: { level: number; onComplete: () 
             💡 {level}×2 と 2×{level} は こたえが おなじだよ。かけ算は 前と後ろを 入れかえても こたえは かわらないんだ。かたっぽ おぼえれば、もう かたっぽも わかるね！
           </p>
         )}
+        {level < 10 && (
+          <div className="learning-step-up" aria-label={`かける数が 1 ふえると、こたえは ${level} ずつ ふえる`}>
+            <p className="learning-step-up-title">📈 かける数が 1 ふえると、こたえは <strong>{level} ずつ</strong> ふえるよ</p>
+            <div className="learning-step-up-row" aria-hidden="true">
+              {problems.map((p, i) => (
+                <span key={p.b} className="learning-step-up-item">
+                  {i > 0 && <span className="learning-step-up-plus">+{level}</span>}
+                  <span className="learning-step-up-num">{p.a * p.b}</span>
+                </span>
+              ))}
+            </div>
+            <p className="learning-step-up-note">わすれたら、ひとつ前の こたえに {level} を たせば いいね。（れい：{level}×3 は {level * 2} + {level} = {level * 3}）</p>
+          </div>
+        )}
         <div className="kuku-list">
           {problems.map((p) => (
             <div key={p.b} className="kuku-card kuku-card-v2">

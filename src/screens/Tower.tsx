@@ -193,11 +193,11 @@ export function Tower({ state, onComplete }: { state: KukuState; onComplete: () 
             let lockMsg = '';
             if (s.requiresStage4Gold && !stage4Gold) {
               unlocked = false;
-              lockMsg = '🔒 月光の天楼で 🥇 きんメダルを とると あそべるよ';
+              lockMsg = '🔒 月光の天楼で 🥇 きんメダルを とったら あんないするよ';
             } else if (s.unlockRank != null && danRank < s.unlockRank) {
               unlocked = false;
               const rankLabel = s.unlockRank === 2 ? '9きゅう' : s.unlockRank === 5 ? '6きゅう' : '3きゅう';
-              lockMsg = `🔒 だんいにんてい ${rankLabel}に なると あそべるよ`;
+              lockMsg = `🔒 だんいにんてい ${rankLabel}に なったら あんないするよ`;
             }
             const best = state.stats?.towerBestHeightsPerDiff?.[s.id] || 0;
             const medal = state.stats?.towerMedalsPerDiff?.[s.id];
