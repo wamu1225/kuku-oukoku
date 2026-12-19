@@ -33,6 +33,12 @@ export function Learning({ level, onComplete }: { level: number; onComplete: () 
   useEffect(() => { setWrongCount(0); }, [index]);
 
   const problems = Array.from({ length: 9 }, (_, i) => ({ a: level, b: i + 1 }));
+  // おわりの画面で アタックへ さそうのは、アタックで その だんが ひらいているときだけ（O-3-54：まなぶは ぜんぶ ひらくが アタックの順路は そのまま）
+  const canAttack = useMemo(() => {
+    if (phase !== 'done') return false;
+    const st = LearningEngine.loadState();
+    return !!st.unlockedModes?.includes('attack' as never) && (st.unlockedLevels ?? []).includes(level);
+  }, [phase, level]);
   const current = problems[index];
 
   useEffect(() => {
@@ -119,9 +125,17 @@ export function Learning({ level, onComplete }: { level: number; onComplete: () 
         <p className="result-msg">{resultMsg.split('\n').map((line, i) => (
           <span key={i}>{i > 0 && <br />}{line}</span>
         ))}</p>
-        <p className="result-hint">⚡ アタックモードで ちからだめしも できるよ</p>
+        {canAttack ? (
+          <p className="result-hint">⚡ アタックモードで ちからだめしも できるよ</p>
+        ) : (
+          <p className="result-hint">🌫 くもくもで {level}のだんの あなあき九九にも ちょうせんできるよ</p>
+        )}
         <div className="result-actions">
-          <button className="btn-primary" onClick={() => navigate(`/attack/${level}/`)}>⚡ {level}のだんで アタック</button>
+          {canAttack ? (
+            <button className="btn-primary" onClick={() => navigate(`/attack/${level}/`)}>⚡ {level}のだんで アタック</button>
+          ) : (
+            <button className="btn-primary" onClick={() => navigate('/blank/')}>🌫 くもくもで れんしゅう</button>
+          )}
           <button className="btn-secondary" onClick={() => navigate('/learn/')}>べつの だん</button>
           <button className="btn-secondary" onClick={() => navigate('/')}>ホームへ</button>
         </div>
